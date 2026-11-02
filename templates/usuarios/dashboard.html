@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-0">Dashboard {{ rol_activo }}</h2>
+        <p class="text-muted mb-0">Panel de navegación diferenciado según permisos del perfil autenticado</p>
+    </div>
+    {% if rol == 'Administrador' %}
+    <div class="btn-group">
+        <a href="?vista=Administrador" class="btn btn-sm {% if rol_activo == 'Administrador' %}btn-primary{% else %}btn-outline-primary{% endif %}">Dashboard Admin</a>
+        <a href="?vista=Supervisor" class="btn btn-sm {% if rol_activo == 'Supervisor' %}btn-primary{% else %}btn-outline-primary{% endif %}">Dashboard Supervisor</a>
+        <a href="?vista=Administrativo" class="btn btn-sm {% if rol_activo == 'Administrativo' %}btn-primary{% else %}btn-outline-primary{% endif %}">Dashboard Administrativo</a>
+    </div>
+    {% endif %}
+</div>
+
+{% if rol_activo == 'Administrador' %}
+<div class="alert alert-primary border-start border-4 border-primary">
+    <strong>Perfil Administrador (Acceso Total):</strong> Acceso a todos los mantenedores (Crear, Modificar, Eliminar), todas las transacciones, gestión de usuarios/grupos y visualización global del sistema.
+</div>
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card text-bg-primary shadow-sm"><div class="card-body"><h6>Destinos Activos</h6><h3>{{ total_destinos }}</h3></div></div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-bg-success shadow-sm"><div class="card-body"><h6>Paquetes Turísticos</h6><h3>{{ total_paquetes }}</h3></div></div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-bg-warning shadow-sm"><div class="card-body"><h6>Reservas Registradas</h6><h3>{{ total_reservas }}</h3></div></div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-bg-dark shadow-sm"><div class="card-body"><h6>Usuarios / Ingresos</h6><h5>{{ total_usuarios }} usr | ${{ total_recaudado }}</h5></div></div>
+    </div>
+</div>
+<div class="d-flex gap-2 mb-4 flex-wrap">
+    <a href="{% url 'crear_destino' %}" class="btn btn-success">+ Nuevo Destino</a>
+    <a href="{% url 'crear_region' %}" class="btn btn-outline-success">+ Nueva Región</a>
+    <a href="{% url 'crear_paquete' %}" class="btn btn-primary">+ Nuevo Paquete</a>
+    <a href="{% url 'crear_reserva' %}" class="btn btn-warning fw-bold">+ Registrar Reserva (Transacción)</a>
+    <a href="{% url 'lista_usuarios' %}" class="btn btn-dark">Gestionar Usuarios y Perfiles</a>
+</div>
+
+{% elif rol_activo == 'Supervisor' %}
+<div class="alert alert-info border-start border-4 border-info">
+    <strong>Perfil Supervisor (Permisos Intermedios):</strong> Acceso a mantenedores autorizados (Crear y Modificar Destinos y Paquetes), transacciones autorizadas y visualización operacional. Eliminación crítica y gestión de usuarios restringidas.
+</div>
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-info shadow-sm"><div class="card-body"><h6>Destinos Operativos</h6><h3>{{ total_destinos }}</h3></div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-success shadow-sm"><div class="card-body"><h6>Paquetes en Catálogo</h6><h3>{{ total_paquetes }}</h3></div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-warning shadow-sm"><div class="card-body"><h6>Transacciones Operacionales</h6><h3>{{ total_reservas }}</h3></div></div>
+    </div>
+</div>
+<div class="d-flex gap-2 mb-4">
+    <a href="{% url 'crear_destino' %}" class="btn btn-success">+ Agregar Destino</a>
+    <a href="{% url 'crear_paquete' %}" class="btn btn-primary">+ Agregar Paquete</a>
+    <a href="{% url 'crear_reserva' %}" class="btn btn-warning fw-bold">+ Nueva Reserva</a>
+</div>
+
+{% else %}
+<div class="alert alert-secondary border-start border-4 border-secondary">
+    <strong>Perfil Administrativo (Permisos Mínimos):</strong> Acceso únicamente a consulta de catálogos y generación de reservas de clientes. Restricción total sobre operaciones críticas (crear/editar/eliminar mantenedores y gestión de usuarios).
+</div>
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm"><div class="card-body"><h6>Catálogo Disponible</h6><p class="mb-0">{{ total_destinos }} Destinos y {{ total_paquetes }} Paquetes habilitados para consulta.</p></div></div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm"><div class="card-body"><h6>Atención Comercial</h6><a href="{% url 'crear_reserva' %}" class="btn btn-warning btn-sm fw-bold">+ Generar Reserva de Cliente</a></div></div>
+    </div>
+</div>
+{% endif %}
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Últimas Transacciones Registradas (Reservas)</h5>
+        <a href="{% url 'lista_reservas' %}" class="btn btn-sm btn-outline-primary">Ver todas</a>
+    </div>
+    <div class="card-body p-0">
+        <table class="table table-striped mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Código</th>
+                    <th>Cliente</th>
+                    <th>Paquete / Destino</th>
+                    <th>Pasajeros</th>
+                    <th>Total ($ CLP)</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in ultimas_reservas %}
+                <tr>
+                    <td class="fw-bold">{{ r.codigo_reserva }}</td>
+                    <td>{{ r.nombre_cliente }} ({{ r.rut_cliente }})</td>
+                    <td>{{ r.paquete.titulo }} - {{ r.paquete.destino.nombre }}</td>
+                    <td>{{ r.cantidad_personas }}</td>
+                    <td class="text-success fw-bold">${{ r.total_pagar }}</td>
+                    <td><span class="badge bg-success">{{ r.estado }}</span></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center py-3 text-muted">Aún no hay reservas registradas.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

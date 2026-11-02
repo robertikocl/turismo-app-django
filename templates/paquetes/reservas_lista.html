@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h3 class="mb-0">Transacciones Operacionales: Reservas de Paquetes</h3>
+        <small class="text-muted">Relaciona Clientes, Paquetes Turísticos, Destinos y Usuario operador</small>
+    </div>
+    <a href="{% url 'crear_reserva' %}" class="btn btn-success fw-bold">+ Nueva Reserva</a>
+</div>
+
+<form class="row g-2 mb-4" method="get">
+    <div class="col-md-10">
+        <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Buscar por código de reserva, cliente, RUT o paquete...">
+    </div>
+    <div class="col-md-2 d-flex gap-1">
+        <button type="submit" class="btn btn-primary w-100">Buscar</button>
+        {% if query %}<a href="{% url 'lista_reservas' %}" class="btn btn-outline-secondary">Limpiar</a>{% endif %}
+    </div>
+</form>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <table class="table table-striped align-middle mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Código</th>
+                    <th>Cliente / RUT</th>
+                    <th>Paquete y Destino</th>
+                    <th>Fecha Viaje</th>
+                    <th>Pasajeros</th>
+                    <th>Total Calculado</th>
+                    <th>Operador</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in reservas %}
+                <tr>
+                    <td class="fw-bold">{{ r.codigo_reserva }}</td>
+                    <td>{{ r.nombre_cliente }}<br><small class="text-muted">{{ r.rut_cliente }}</small></td>
+                    <td>{{ r.paquete.titulo }}<br><span class="badge bg-info text-dark">{{ r.paquete.destino.nombre }}</span></td>
+                    <td>{{ r.fecha_viaje }}</td>
+                    <td>{{ r.cantidad_personas }}</td>
+                    <td class="text-success fw-bold">${{ r.total_pagar }}</td>
+                    <td>{{ r.registrado_por.username|default:"Sistema" }}</td>
+                    <td>
+                        {% if rol == 'Administrador' %}
+                            <a href="{% url 'eliminar_reserva' r.pk %}" class="btn btn-danger btn-sm">Eliminar</a>
+                        {% else %}
+                            <span class="badge bg-secondary">Protegido</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="8" class="text-center py-3">No hay transacciones registradas.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

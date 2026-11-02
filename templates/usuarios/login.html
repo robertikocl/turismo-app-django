@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+        <div class="card shadow border-0">
+            <div class="card-header bg-primary text-white text-center py-3">
+                <h4 class="mb-0">Iniciar Sesión - TurismoApp</h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Nombre de Usuario</label>
+                        <input type="text" name="username" class="form-control" placeholder="Ej: admin, supervisor1 o administrativo1" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Contraseña</label>
+                        <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 fw-bold">Ingresar al Sistema</button>
+                </form>
+                <hr>
+                <div class="text-center mb-2">
+                    <a href="{% url 'password_reset' %}" class="text-decoration-none fw-semibold">¿Olvidaste tu contraseña? Recupérala por correo aquí</a>
+                </div>
+                <div class="alert alert-light border small mb-0 mt-3">
+                    <strong>Perfiles disponibles (Clave: qwerty12345):</strong><br>
+                    • <code>admin</code> (Perfil Administrador)<br>
+                    • <code>supervisor1</code> (Perfil Supervisor)<br>
+                    • <code>administrativo1</code> (Perfil Administrativo)
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

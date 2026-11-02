@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Gestión de Usuarios y Asignación de Grupos</h3>
+    <a href="{% url 'crear_usuario' %}" class="btn btn-success fw-bold">+ Crear Nuevo Usuario</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-primary">
+                <tr>
+                    <th>ID</th>
+                    <th>Usuario</th>
+                    <th>Correo Electrónico</th>
+                    <th>Perfil / Grupo Actual</th>
+                    <th>Asignar Nuevo Grupo</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in usuarios %}
+                <tr>
+                    <td>{{ u.id }}</td>
+                    <td class="fw-bold">{{ u.username }}</td>
+                    <td>{{ u.email|default:"Sin correo" }}</td>
+                    <td>
+                        {% for g in u.groups.all %}
+                            <span class="badge bg-primary">{{ g.name }}</span>
+                        {% empty %}
+                            {% if u.is_superuser %}<span class="badge bg-danger">Administrador</span>{% else %}<span class="badge bg-secondary">Administrativo</span>{% endif %}
+                        {% endfor %}
+                    </td>
+                    <td>
+                        <form method="post" action="{% url 'cambiar_grupo_usuario' u.id %}" class="d-flex gap-2">
+                            {% csrf_token %}
+                            <select name="perfil" class="form-select form-select-sm w-auto">
+                                <option value="Administrador">Administrador</option>
+                                <option value="Supervisor">Supervisor</option>
+                                <option value="Administrativo">Administrativo</option>
+                            </select>
+                            <button type="submit" class="btn btn-sm btn-warning fw-semibold">Cambiar Grupo</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

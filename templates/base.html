@@ -3,37 +3,60 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Agencia de Viajes - TurismoApp</title>
     <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
 </head>
-<body class="bg-light">
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-        <div class="container">
-            <a class="navbar-brand fw-bold" href="{% url 'inicio_destinos' %}">TurismoApp</a>
-            <div class="collapse navbar-collapse">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                    <li class="nav-item"><a class="nav-link" href="{% url 'lista_destinos' %}">Destinos</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'lista_paquetes' %}">Paquetes</a></li>
-                </ul>
-                <a href="/admin/" class="btn btn-light btn-sm fw-bold">Ir a Django Admin</a>
-            </div>
-        </div>
-    </nav>
+<body class="bg-light d-flex flex-column min-vh-100">
 
-    <header class="bg-white text-center py-4 shadow-sm mb-4">
-        <h1>Bienvenido a tu próxima aventura</h1>
-        <p class="text-muted mb-0">Sistema conectado a Base de Datos Relacional con Django ORM</p>
-    </header>
-
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
     <div class="container">
-        {% block content %}
-        {% endblock %}
+        <a class="navbar-brand fw-bold" href="{% url 'dashboard' %}">TurismoApp</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            {% if user.is_authenticated %}
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" href="{% url 'dashboard' %}">Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'lista_destinos' %}">Mantenedor Destinos</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'lista_paquetes' %}">Mantenedor Paquetes</a></li>
+                <li class="nav-item"><a class="nav-link fw-semibold text-warning" href="{% url 'lista_reservas' %}">Transacciones (Reservas)</a></li>
+                {% if rol == 'Administrador' or user.is_superuser %}
+                <li class="nav-item"><a class="nav-link text-white fw-bold" href="{% url 'lista_usuarios' %}">Usuarios y Perfiles</a></li>
+                {% endif %}
+            </ul>
+            <div class="d-flex align-items-center gap-3">
+                <span class="text-white small">
+                    Usuario: <strong>{{ user.username }}</strong>
+                    <span class="badge bg-warning text-dark ms-1">{{ rol|default:"Autenticado" }}</span>
+                </span>
+                <a href="{% url 'logout' %}" class="btn btn-light btn-sm fw-bold text-danger">Cerrar Sesión</a>
+            </div>
+            {% endif %}
+        </div>
     </div>
+</nav>
 
-    <footer class="text-center mt-5 py-4 bg-dark text-white">
-        <p class="mb-0">Proyecto Evaluación Sumativa 2 - Programación Back End</p>
-    </footer>
+<main class="container my-4 flex-grow-1">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show shadow-sm" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
 
-    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="bg-dark text-white text-center py-3 mt-auto">
+    <div class="container">
+        <small>Proyecto Evaluación Sumativa 3 - Programación Back End (Gestión 100% con Django Templates)</small>
+    </div>
+</footer>
+
+<script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
 </body>
 </html>
