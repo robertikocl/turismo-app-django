@@ -34,3 +34,30 @@ urlpatterns = [
     path('destinos/', include('destinos.urls')),
     path('paquetes/', include('paquetes.urls')),
 ]
+# ================= EVALUACIÓN SUMATIVA 4: RUTAS API RESTFUL, JWT Y SWAGGER =================
+from django.urls import path, include
+from rest_framework.routers import DefaultRouter
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
+from destinos.api_views import RegionViewSet, DestinoViewSet, UsuarioViewSet
+from paquetes.api_views import PaqueteViewSet, ReservaViewSet
+
+router = DefaultRouter()
+router.register(r'regiones', RegionViewSet, basename='api-regiones')
+router.register(r'destinos', DestinoViewSet, basename='api-destinos')
+router.register(r'paquetes', PaqueteViewSet, basename='api-paquetes')
+router.register(r'reservas', ReservaViewSet, basename='api-reservas')
+router.register(r'usuarios', UsuarioViewSet, basename='api-usuarios')
+
+urlpatterns += [
+    # Endpoints RESTful (Regiones, Destinos, Paquetes, Reservas, Usuarios)
+    path('api/', include(router.urls)),
+
+    # Autenticación JWT (SimpleJWT)
+    path('api/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
+    path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
+
+    # Documentación interactiva Swagger / OpenAPI
+    path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
+    path('api/docs/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),
+]

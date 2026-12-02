@@ -1,4 +1,5 @@
 from pathlib import Path
+from datetime import timedelta
 import os
 from dotenv import load_dotenv
 
@@ -22,6 +23,10 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'destinos',
     'paquetes',
+    # --- Evaluación Sumativa 4: API RESTful, JWT y Swagger ---
+    'rest_framework',
+    'rest_framework_simplejwt',
+    'drf_spectacular',
 ]
 
 MIDDLEWARE = [
@@ -53,7 +58,7 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'mi_sitio.wsgi.application'
 
-# Conexión a Base de Datos Relacional (MySQL / MariaDB para phpMyAdmin)
+# Conexión a Base de Datos Relacional (MySQL / MariaDB para phpMyAdmin y AWS)
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
@@ -77,25 +82,60 @@ TIME_ZONE = 'America/Santiago'
 USE_I18N = True
 USE_TZ = True
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 STATICFILES_DIRS = [os.path.join(BASE_DIR, 'static')]
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
-# ================= CONFIGURACIÓN EVALUACIÓN SUMATIVA 3 =================
+
+# Configuración de rutas de autenticación Web (Evaluación 3)
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'dashboard'
 LOGOUT_REDIRECT_URL = 'login'
 
-# Configuración de Correo Electrónico para Recuperación de Contraseña con Token
-EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
-EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
+# Configuración de recuperación de contraseña por consola
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+DEFAULT_FROM_EMAIL = 'soporte@turismoapp.cl'
 
-if EMAIL_HOST_USER and EMAIL_HOST_PASSWORD:
-    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-    EMAIL_HOST = 'smtp.gmail.com'
-    EMAIL_PORT = 587
-    EMAIL_USE_TLS = True
-    DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
-else:
-    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
-    DEFAULT_FROM_EMAIL = 'soporte@turismoapp.cl'
+
+# ================= EVALUACIÓN SUMATIVA 4: API RESTFUL, JWT Y SWAGGER =================
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    ),
+    'DEFAULT_PERMISSION_CLASSES': (
+        'rest_framework.permissions.IsAuthenticated',
+    ),
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+    'EXCEPTION_HANDLER': 'destinos.exceptions.custom_exception_handler',
+    'DEFAULT_THROTTLE_CLASSES': [
+        'rest_framework.throttling.AnonRateThrottle',
+        'rest_framework.throttling.UserRateThrottle',
+    ],
+    'DEFAULT_THROTTLE_RATES': {
+        'anon': '30/minute',
+        'user': '120/minute',
+    },
+}
+
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=30),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=1),
+    'ROTATE_REFRESH_TOKENS': True,
+    'AUTH_HEADER_TYPES': ('Bearer',),
+}
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'TurismoApp - API RESTful',
+    'DESCRIPTION': (
+        'API RESTful segura con autenticación JWT (SimpleJWT), control de acceso '
+        'basado en roles (Administrador, Supervisor, Administrativo) y protección '
+        'de datos sensibles para la gestión de regiones, destinos, paquetes turísticos y reservas.'
+    ),
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+    'COMPONENT_SPLIT_REQUEST': True,
+    'SWAGGER_UI_SETTINGS': {
+        'persistAuthorization': True,
+    },
+}
